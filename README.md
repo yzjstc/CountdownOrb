@@ -116,3 +116,11 @@ app.ico          程序图标
 
 - 节假日数据：[NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn)
 - 节气算法参考 VSOP87 截断级数（系数同 NREL Solar Position Algorithm）
+
+## 给小码哥加鸡腿 🍗
+
+如果这个小工具帮你记住了某个重要的日子，或者让你更期待下一个假期，欢迎扫码给小码哥加个鸡腿 :)
+
+<p align="center">
+  <img src="docs/images/wechat-pay.png" alt="微信支付收款码" width="240">
+</p>
