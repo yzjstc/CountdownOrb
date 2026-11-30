@@ -15,7 +15,8 @@ if not exist "bin" mkdir "bin"
 set SOURCES=
 for /r "src" %%f in (*.cs) do set SOURCES=!SOURCES! "%%f"
 
-"%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu /win32icon:"app.ico" /out:"bin\FloatingBall.exe" /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll !SOURCES!
+rem assets\wechat-pay.png is embedded into the exe (support page in Settings), so the exe stays self-contained.
+"%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu /win32icon:"app.ico" /resource:"assets\wechat-pay.png",FloatingBall.WechatPay.png /out:"bin\FloatingBall.exe" /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll !SOURCES!
 
 if errorlevel 1 (
   echo [FAILED] Build failed, see compiler output above.

@@ -47,9 +47,9 @@ namespace FloatingBall.UI
         private const int PillGap = 8;
         private const int PillRow = 36;
         private static readonly string[] Seasons = new string[] { "春", "夏", "秋", "冬" };
-        private static readonly string[] PageNames = new string[] { "外观", "悬浮球", "明细小组件", "节日提示" };
-        // 侧边栏图标：0 外观，1 悬浮球，2 节日提示（日历），3 明细小组件（列表）。
-        private static readonly int[] PageIcons = new int[] { 0, 1, 3, 2 };
+        private static readonly string[] PageNames = new string[] { "外观", "悬浮球", "明细小组件", "节日提示", "施舍小码哥" };
+        // 侧边栏图标：0 外观，1 悬浮球，2 节日提示（日历），3 明细小组件（列表），4 施舍小码哥（爱心）。
+        private static readonly int[] PageIcons = new int[] { 0, 1, 3, 2, 4 };
 
         private readonly AppSettings _settings;
         private readonly ToolTip _tips;
@@ -139,6 +139,7 @@ namespace FloatingBall.UI
             _pages.Add(BuildWidgetPage());
             _holidayPage = BuildHolidayPage();
             _pages.Add(_holidayPage);
+            _pages.Add(BuildSupportPage());
             foreach (Panel page in _pages)
             {
                 Controls.Add(page);
@@ -387,6 +388,47 @@ namespace FloatingBall.UI
             {
                 _syncing = false;
             }
+        }
+
+        /// <summary>
+        /// 「施舍小码哥」：左边微信收款码（嵌在 exe 里的资源，见 build.bat 的 /resource），右边几句话。
+        /// 和其他页一样放在一张卡片里，窗口高度不因这一页变化。
+        /// </summary>
+        private Panel BuildSupportPage()
+        {
+            Panel page = NewPage("施舍小码哥");
+            const int imageWidth = 300;
+            Image qr = SupportImage.Load();
+            int imageHeight = qr == null ? 400 : (int)Math.Round(qr.Height * (imageWidth / (double)qr.Width));
+            CardPanel card = NewCard(page, 64, imageHeight + CardPad * 2);
+
+            SupportImage picture = new SupportImage(qr);
+            picture.SetBounds(CardPad, CardPad, imageWidth, imageHeight);
+            card.Controls.Add(picture);
+
+            int textX = CardPad + imageWidth + 20;
+            int textWidth = CardWidth - textX - CardPad;
+            ThemedLabel heading = new ThemedLabel();
+            heading.Text = "给小码哥加个鸡腿";
+            heading.Font = ThemeFonts.Ui(12f, FontStyle.Bold);
+            heading.Location = new Point(textX, CardPad + 6);
+            card.Controls.Add(heading);
+
+            ThemedLabel body = new ThemedLabel();
+            body.AutoSize = false;
+            body.Tone = LabelTone.Secondary;
+            body.Font = ThemeFonts.Ui(9.5f);
+            body.SetBounds(textX, CardPad + 44, textWidth, imageHeight - 60);
+            body.Text = "如果这个小工具帮你记住了某个重要的日子，或者让你更期待下一个假期，" +
+                        "欢迎用微信扫一扫，请小码哥加个鸡腿。\r\n\r\n" +
+                        "金额随意，心意最重要。\r\n\r\n" +
+                        "不打赏也完全不影响使用，所有功能都是免费的。\r\n\r\n" +
+                        "有问题或想法，欢迎到 GitHub 提 Issue：\r\nyzjstc/CountdownOrb\r\n\r\n" +
+                        "谢谢你的支持！";
+            card.Controls.Add(body);
+
+            page.Height = 64 + imageHeight + CardPad * 2 + PageMargin;
+            return page;
         }
 
         private Panel BuildHolidayPage()
@@ -777,7 +819,7 @@ namespace FloatingBall.UI
             TabStop = false;
         }
 
-        /// <summary>0 外观，1 悬浮球，2 节日提示，3 明细小组件。</summary>
+        /// <summary>0 外观，1 悬浮球，2 节日提示，3 明细小组件，4 施舍小码哥。</summary>
         public int IconKind { get; set; }
 
         public bool Selected
@@ -805,7 +847,7 @@ namespace FloatingBall.UI
             Color[] colors = new Color[]
             {
                 Color.FromArgb(88, 86, 214), Color.FromArgb(0, 122, 255),
-                Color.FromArgb(255, 59, 48), Color.FromArgb(48, 176, 199)
+                Color.FromArgb(255, 59, 48), Color.FromArgb(48, 176, 199), Color.FromArgb(255, 45, 85)
             };
             Shapes.FillRound(g, colors[Math.Max(0, Math.Min(colors.Length - 1, IconKind))], icon, 6f);
             DrawGlyph(g, icon);
@@ -829,6 +871,17 @@ namespace FloatingBall.UI
                 {
                     g.FillEllipse(white, cx - 6f, cy - 6f, 12f, 12f);
                 }
+                else if (IconKind == 4)
+                {
+                    // 爱心
+                    using (System.Drawing.Drawing2D.GraphicsPath heart = new System.Drawing.Drawing2D.GraphicsPath())
+                    {
+                        heart.AddBezier(cx, cy + 5.5f, cx - 7.5f, cy, cx - 6.5f, cy - 6.5f, cx, cy - 3f);
+                        heart.AddBezier(cx, cy - 3f, cx + 6.5f, cy - 6.5f, cx + 7.5f, cy, cx, cy + 5.5f);
+                        heart.CloseFigure();
+                        g.FillPath(white, heart);
+                    }
+                }
                 else if (IconKind == 3)
                 {
                     // 列表：三行「圆点 + 横线」
@@ -850,6 +903,97 @@ namespace FloatingBall.UI
                     g.FillEllipse(white, cx + 1f, cy + 1f, 2.6f, 2.6f);
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// 「施舍小码哥」页的收款码图片：从 exe 内嵌资源读取，高质量缩放、圆角裁切。
+    /// 资源缺失（比如没用 build.bat 编译）时显示一句提示。
+    /// </summary>
+    internal sealed class SupportImage : FlatControl
+    {
+        public const string ResourceName = "FloatingBall.WechatPay.png";
+        private static Image _cached;
+        private readonly Image _image;
+
+        public SupportImage(Image image)
+        {
+            _image = image;
+            TabStop = false;
+        }
+
+        /// <summary>读一次内嵌资源并缓存（拷成独立位图，不依赖资源流）；没有资源返回 null。</summary>
+        public static Image Load()
+        {
+            if (_cached != null)
+            {
+                return _cached;
+            }
+            try
+            {
+                using (System.IO.Stream stream = typeof(SupportImage).Assembly.GetManifestResourceStream(ResourceName))
+                {
+                    if (stream == null)
+                    {
+                        return null;
+                    }
+                    using (Image raw = Image.FromStream(stream))
+                    {
+                        _cached = new Bitmap(raw);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                _cached = null;
+            }
+            return _cached;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BackColor);
+            Shapes.Smooth(g);
+            RectangleF r = new RectangleF(0, 0, Width, Height);
+            if (_image == null)
+            {
+                Shapes.FillRound(g, Fill(false), r, 10f);
+                TextRenderer.DrawText(g, "收款码图片没有打包进程序", Font, Rectangle.Round(r), T.SecondaryLabel, CenterText);
+                return;
+            }
+            // 先高质量缩放成控件大小的位图，再用它当纹理填圆角路径：圆角边缘是抗锯齿的（SetClip 会是硬边）。
+            if (_scaled == null || _scaled.Size != Size)
+            {
+                if (_scaled != null)
+                {
+                    _scaled.Dispose();
+                }
+                _scaled = new Bitmap(Math.Max(1, Width), Math.Max(1, Height));
+                using (Graphics sg = Graphics.FromImage(_scaled))
+                {
+                    sg.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    sg.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    sg.DrawImage(_image, new Rectangle(0, 0, _scaled.Width, _scaled.Height));
+                }
+            }
+            using (GraphicsPath path = Shapes.RoundRect(r, 10f))
+            using (TextureBrush brush = new TextureBrush(_scaled))
+            {
+                g.FillPath(brush, path);
+            }
+        }
+
+        private Bitmap _scaled;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && _scaled != null)
+            {
+                _scaled.Dispose();
+                _scaled = null;
+            }
+            base.Dispose(disposing);
         }
     }
 
