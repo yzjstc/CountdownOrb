@@ -1,0 +1,19 @@
+# 编译产物（build.bat 输出到 bin\）
+bin/
+*.exe
+*.pdb
+
+# 运行时生成的个人数据：配置、自定义目标、下载的节假日数据都在 exe 同目录
+appsettings.json
+customtargets.json
+
+# 本地开发辅助
+CLAUDE.md
+.claude/
+.vs/
+.vscode/
+*.user
+
+# 系统文件
+Thumbs.db
+desktop.ini

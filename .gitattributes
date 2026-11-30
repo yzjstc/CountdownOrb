@@ -1,0 +1,7 @@
+# 批处理文件在 Windows 上需要 CRLF
+*.bat text eol=crlf
+*.cs  text
+*.json text
+*.md  text
+*.ico binary
+*.png binary
