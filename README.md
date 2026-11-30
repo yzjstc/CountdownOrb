@@ -117,6 +117,20 @@ app.ico          程序图标
 - 节假日数据：[NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn)
 - 节气算法参考 VSOP87 截断级数（系数同 NREL Solar Position Algorithm）
 
+## 反馈与参与
+
+欢迎在 [Issues](https://github.com/yzjstc/CountdownOrb/issues) 里反馈问题、提功能建议。本仓库不接受外部的 Pull Request，有修改想法请提 Issue 说明，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 许可证
+
+本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE.md)（非商业许可证）：
+
+- ✅ 个人使用、学习研究、非营利用途：可以免费使用、修改、分享。
+- ❌ 商业用途：本许可证不授权商用，包括在公司业务中使用、出售或作为收费服务提供。需要商用请通过 Issue 联系作者另行授权。
+- 分享或分发时须保留许可证文本和其中的 `Required Notice` 版权声明。
+
+`data/holidays/` 下的节假日数据来自 [holiday-cn](https://github.com/NateScarlet/holiday-cn)，遵循其 MIT 许可证。
+
 ## 给小码哥加鸡腿 🍗
 
 如果这个小工具帮你记住了某个重要的日子，或者让你更期待下一个假期，欢迎扫码给小码哥加个鸡腿 :)
